@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghostbox: Executable semantics for microarchitectural attacks</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1><i class="fa-solid fa-ghost" aria-hidden="true"></i> Ghostbox</h1>
+    <span class="sub">Executable semantics for microarchitectural attacks</span>
+  </div>
+  <nav class="tabs" id="tabs" title="Execution semantics">
+    <button data-sem="inorder"><i class="fa-solid fa-list-ol" aria-hidden="true"></i> In-order CPU</button>
+    <button data-sem="ooo"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Out-of-order CPU</button>
+  </nav>
+  <label class="switch" title="Run two executions that differ only in secrets, side by side, and compare what the attacker observes">
+    <input type="checkbox" id="niToggle"><span class="track"><span class="knob"></span></span>
+    Non-interference <span class="muted">(compare two runs)</span>
+  </label>
+  <div class="top-right">
+    <label class="ex-label">Example
+      <select id="example"></select>
+    </label>
+    <button id="share" class="ghost" title="Copy a link to this exact program, settings and trace"><i class="fa-solid fa-link" aria-hidden="true"></i> Copy shareable link</button>
+    <button id="helpBtn" class="ghost"><i class="fa-solid fa-book" aria-hidden="true"></i> Model reference</button>
+  </div>
+</header>
+
+<main>
+
+  <section id="work">
+    <div class="card about" id="about"></div>
+    <div class="card controls" id="controls"></div>
+    <div class="viewgrid" id="viewgrid">
+        <section class="card program" id="progCard">
+          <h2><i class="fa-solid fa-code" aria-hidden="true"></i> <span id="progTitle">Program</span></h2>
+          <div class="editor">
+            <div class="gutter" id="gutter"></div>
+            <div class="code"><pre class="hl" id="progHL" aria-hidden="true"></pre><textarea id="prog" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+          </div>
+          <div class="errors" id="progErr"></div>
+        </section>
+      <div id="view"></div>
+    </div>
+    <div class="card stepinfo" id="stepinfo"></div>
+    <div class="card" id="ni"></div>
+    <div class="card film-card">
+      <h2><i class="fa-solid fa-timeline" aria-hidden="true"></i> Execution trace <span class="muted">(click a state to jump to it)</span></h2>
+      <div class="film" id="film"></div>
+      <div class="leakage" title="What each step leaks to the attacker">
+        <span><i class="fa-solid fa-user-secret" aria-hidden="true"></i> Leakage model (constant-time): the attacker observes</span>
+        <label class="check"><input type="checkbox" id="obsPc"> the program counter (and instruction fetches)</label>
+        <label class="check"><input type="checkbox" id="obsMem"> accessed memory addresses</label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <a href="https://github.com/jovanbulck/ghostbox" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source code, issues and pull requests on GitHub</a>
+  <span>Model: F. Piessens, <a href="https://ieeexplore.ieee.org/document/10242213" target="_blank" rel="noopener"><i>Transient Execution Attacks</i></a>, IEEE S&amp;P 2023</span>
+  <span>License: <a href="https://github.com/jovanbulck/ghostbox/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
+</footer>
+
+<dialog id="help">
+  <form method="dialog" class="help-close"><button class="ghost">Close</button></form>
+  <h2>Model reference</h2>
+  <p>A simple processor model that captures out-of-order and speculative execution, from
+  F. Piessens, <a href="https://ieeexplore.ieee.org/document/10242213" target="_blank" rel="noopener"><i>Transient Execution Attacks</i></a>, IEEE Security &amp; Privacy 21(5), 2023.</p>
+
+  <div class="help-grid">
+  <div>
+  <h3><i class="fa-solid fa-code" aria-hidden="true"></i> Programs</h3>
+  <table class="grammar">
+    <tr><td>Expressions</td><td><i>e</i> ::= <i>v</i> | <i>r</i> | <i>e</i> op <i>e</i> &nbsp; with op ∈ {+ − × % &amp; <b>|</b> ^ &lt; &lt;= &gt; &gt;= == !=}</td></tr>
+    <tr><td>Instructions</td><td><i>i</i> ::= <i>r</i> <span class="arrow">←</span> <i>e</i> | <i>r</i> <span class="arrow">←</span> <b>load</b>[<i>e</i>] | <b>store</b>[<i>e</i>] <span class="arrow">←</span> <i>r</i> | <b>jmp</b> <i>e</i> | <b>beqz</b> <i>r</i> <i>v</i> | <b>fence</b> | <b>hlt</b></td></tr>
+    <tr><td>Sugar</td><td><b>leak</b> <i>r</i> &nbsp;=&nbsp; <i>dummy</i> <span class="arrow">←</span> <b>load</b>[<i>r</i>]</td></tr>
+  </table>
+  <p><i>v</i> is an integer and <i>r</i> a register name (e.g. <i>i</i>, <i>sum</i>, <i>r0</i>).
+  Comparisons give 1 (true) or 0 (false), and <i>x</i> % 0 = 0.</p>
+  <p>The CPU has arbitrarily many registers. Code and data live in separate address spaces (a <a href="https://en.wikipedia.org/wiki/Harvard_architecture" target="_blank" rel="noopener">Harvard architecture</a>): a <b>code address</b> is the index of an instruction in the program
+  (the target of <code>jmp</code> and <code>beqz</code>), a <b>data address</b> is a cell of the memory <i>m</i> (for <code>load</code> and <code>store</code>).</p>
+
+  <h3><i class="fa-solid fa-list-ol" aria-hidden="true"></i> In-order CPU</h3>
+  <p>State σ = (<i>m</i>, ρ, <i>pc</i>): memory, registers, program counter. Each step executes the instruction at <i>pc</i>;
+  execution ends at <code>hlt</code>.</p>
+
+  <h3><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Out-of-order CPU</h3>
+  <p>State σ = (<i>m</i>, ρ, <i>pc</i>, <i>rob</i>), where the reorder buffer <i>rob</i> holds in-flight instructions:</p>
+  <table class="grammar">
+    <tr><td>In-flight</td><td><i>f</i> ::= <i>r</i> <span class="arrow">←</span> <i>e</i> | <i>r</i> <span class="arrow">←</span> <b>load</b>[<i>e</i>] | <b>store</b>[<i>e</i>] <span class="arrow">←</span> <i>r</i> | <b>fence</b> | <i>pc</i> <span class="arrow">←</span> <i>v</i> | @<i>l</i> : <i>pc</i> <span class="arrow">←</span> <i>v</i> | @<i>l</i> : <i>r</i> <span class="arrow">←</span> <i>v</i></td></tr>
+  </table>
+  <p><i>pc</i> is the <b>architectural</b> program counter: it changes only at commit.
+  @<i>l</i> marks a <b>speculative</b> ROB entry, a guess made for instruction <i>l</i> that is checked at commit.
+  Fetching stops at <code>hlt</code>; execution ends when the ROB is empty and <i>pc</i> is at <code>hlt</code>.</p>
+  </div>
+
+  <div>
+  <h3><i class="fa-solid fa-user-secret" aria-hidden="true"></i> Attacker moves (out-of-order)</h3>
+  <p>The attacker resolves all nondeterminism, but only within these rules:</p>
+  <ul class="rules">
+    <li><i class="fa-solid fa-download" aria-hidden="true"></i> <b>fetch</b> (if the ROB has room) appends the next instruction.
+      For <code>beqz</code> the attacker predicts taken or not taken, for a computed <code>jmp</code> the target instruction address; this gives @<i>l</i> : <i>pc</i> <span class="arrow">←</span> <i>v</i>.</li>
+    <li><i class="fa-solid fa-gear" aria-hidden="true"></i> <b>execute</b> <i>i</i> (if its dependencies are satisfied and no older <code>fence</code> is pending) computes the entry's value.
+      A load may speculatively bypass an older store whose address is still unknown; this gives @<i>l</i> : <i>r</i> <span class="arrow">←</span> <i>v</i>.</li>
+    <li><i class="fa-solid fa-check" aria-hidden="true"></i> <b>commit</b> (only the oldest entry, once executed) makes its effect architectural.
+      For an @ entry it <b>checks the prediction</b>: if it was wrong, the whole ROB is squashed and <i>pc</i> is set to the correct address.</li>
+  </ul>
+
+  <h3><i class="fa-solid fa-eye" aria-hidden="true"></i> Leakage model (constant-time)</h3>
+  <p>The attacker observes the <b>program counter</b> at commit, the address of each <b>instruction fetch</b>, and the <b>address</b> of each memory access at execute.</p>
+
+  <h3><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Non-interference</h3>
+  <p>Memory cells marked <i class="fa-solid fa-lock" aria-hidden="true"></i> are secret. A program is <a href="https://en.wikipedia.org/wiki/Non-interference_(security)" target="_blank" rel="noopener"><b>non-interferent</b></a> if any two initial states that differ only in secrets
+  give the attacker identical observations, for every sequence of attacker moves. A counterexample proves a leak (but finding none for two specific initial states does not prove non-interference in general).</p>
+  </div>
+  </div>
+  <p class="muted small">Simplifications: unbounded integers and memory (0 by default), no faults (no Meltdown), and predictions are checked only at commit.</p>
+</dialog>
+
+<script src="engine.js"></script>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
