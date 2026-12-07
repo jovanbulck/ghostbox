@@ -2,6 +2,8 @@
 
 [![tests](https://github.com/jovanbulck/ghostbox/actions/workflows/test.yml/badge.svg)](https://github.com/jovanbulck/ghostbox/actions/workflows/test.yml)
 
+**Try it in your browser: <https://vanbulck.net/ghostbox/>**
+
 An interactive web page to experiment with the formal processor model from
 F. Piessens, *Transient Execution Attacks*, IEEE Security & Privacy 21(5), 2023.
 The original publication is on [IEEE Xplore](https://ieeexplore.ieee.org/document/10242213);
